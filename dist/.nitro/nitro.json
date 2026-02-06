@@ -1,0 +1,17 @@
+{
+  "date": "2026-02-06T04:41:43.928Z",
+  "preset": "nitro-dev",
+  "framework": {
+    "name": "nitro",
+    "version": ""
+  },
+  "versions": {
+    "nitro": "2.13.1"
+  },
+  "dev": {
+    "pid": 5739,
+    "workerAddress": {
+      "socketPath": "/var/folders/5d/51wjnq2s0cvfxm3n36ykl_q00000gn/T/nitro-worker-5739-1-1-4963.sock"
+    }
+  }
+}
