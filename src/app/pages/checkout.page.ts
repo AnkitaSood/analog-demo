@@ -1414,7 +1414,6 @@ export default class CheckoutPageComponent {
     cartService = inject(CartService);
     private router = inject(Router);
 
-    // ===== SHIPPING FORM (Signal Forms) =====
     shippingModel = signal<ShippingFormData>({
         fullName: '',
         streetAddress: '',

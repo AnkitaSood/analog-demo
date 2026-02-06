@@ -1,5 +1,4 @@
 import { Component, inject, Input, signal, computed, OnChanges, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BookService, Genre } from '../../services/book.service';
 import { CartService, Book } from '../../services/cart.service';
@@ -7,7 +6,7 @@ import { CartService, Book } from '../../services/cart.service';
 @Component({
     selector: 'app-genre-page',
     standalone: true,
-    imports: [CommonModule, RouterLink],
+    imports: [RouterLink],
     template: `
         @if (genre()) {
             <!-- Breadcrumb -->

@@ -5,7 +5,6 @@ import { CartComponent } from './components/cart.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, CartComponent],
   template: `
     <div class="app-container">
