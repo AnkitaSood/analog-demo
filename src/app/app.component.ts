@@ -1,225 +1,466 @@
-import { Component } from '@angular/core';
+import { Component, signal, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { CartComponent } from './components/cart.component';
 
 @Component({
-    selector: 'app-root',
-    standalone: true,
-    imports: [RouterOutlet, RouterLink, RouterLinkActive],
-    template: `
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CartComponent],
+  template: `
     <div class="app-container">
+      <!-- Art Deco Header -->
       <header class="header">
+        <div class="header-deco-top"></div>
         <nav class="nav">
           <a routerLink="/" class="logo">
-            <span class="logo-icon">⚡</span>
-            <span class="logo-text">Analog<span class="version">2.0</span></span>
+            <span class="logo-mark">◆</span>
+            <span class="logo-text">
+              <span class="logo-main">Page</span><span class="logo-accent">Turner</span>
+            </span>
+            <span class="logo-tagline">Est. 1974</span>
           </a>
+          
           <ul class="nav-links">
             <li>
-              <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+              <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+                <span class="nav-label">Browse</span>
+              </a>
             </li>
+            <li class="nav-divider">◇</li>
             <li>
-              <a routerLink="/features" routerLinkActive="active">Features</a>
+              <a routerLink="/genre/romance" routerLinkActive="active">
+                <span class="nav-label">Romance</span>
+              </a>
             </li>
+            <li class="nav-divider">◇</li>
             <li>
-              <a routerLink="/blog" routerLinkActive="active">Blog</a>
+              <a routerLink="/genre/fantasy" routerLinkActive="active">
+                <span class="nav-label">Fantasy</span>
+              </a>
             </li>
+            <li class="nav-divider">◇</li>
             <li>
-              <a routerLink="/api-demo" routerLinkActive="active">API Demo</a>
+              <a routerLink="/genre/thriller" routerLinkActive="active">
+                <span class="nav-label">Thriller</span>
+              </a>
             </li>
           </ul>
         </nav>
+        <div class="header-deco-bottom"></div>
       </header>
 
+      <!-- Cart Component -->
+      <app-cart />
+
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        {{ isDark() ? '☀️' : '🌙' }}
+      </button>
+
+      <!-- Main Content -->
       <main class="main-content">
         <router-outlet />
       </main>
 
+      <!-- Art Deco Footer -->
       <footer class="footer">
+        <div class="footer-deco"></div>
         <div class="footer-content">
-          <p>Built with <span class="heart">❤️</span> using AnalogJS 2.0</p>
-          <div class="footer-links">
-            <a href="https://analogjs.org" target="_blank" rel="noopener">Docs</a>
-            <a href="https://github.com/analogjs/analog" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://chat.analogjs.org" target="_blank" rel="noopener">Discord</a>
+          <div class="footer-brand">
+            <span class="footer-logo">◆ PageTurner</span>
+            <p class="footer-tagline">Your Retro Reading Destination</p>
           </div>
+          <div class="footer-links">
+            <a href="#">About Us</a>
+            <span class="footer-dot">•</span>
+            <a href="#">Contact</a>
+            <span class="footer-dot">•</span>
+            <a href="#">FAQ</a>
+          </div>
+          <p class="footer-copy">Built with <span class="heart">♥</span> for book lovers everywhere</p>
         </div>
+        <div class="footer-pattern"></div>
       </footer>
     </div>
   `,
-    styles: [`
+  styles: [`
     .app-container {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
+    /* ===== HEADER ===== */
     .header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 15, 20, 0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--color-bg-secondary);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header-deco-top {
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        var(--burnt-orange) 0%,
+        var(--avocado) 33%,
+        var(--warm-brown) 66%,
+        var(--burnt-orange) 100%
+      );
+    }
+
+    .header-deco-bottom {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--color-border) 20%,
+        var(--color-border) 80%,
+        transparent 100%
+      );
     }
 
     .nav {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 1rem 2rem;
+      padding: 1.25rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
+    /* Logo */
     .logo {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.75rem;
       text-decoration: none;
-      font-weight: 700;
-      font-size: 1.5rem;
-      transition: transform 0.3s ease;
+      transition: all 0.4s var(--ease-out-expo);
     }
 
     .logo:hover {
-      transform: scale(1.05);
+      transform: translateX(4px);
     }
 
-    .logo-icon {
-      font-size: 1.8rem;
-      animation: pulse 2s ease-in-out infinite;
+    .logo-mark {
+      font-size: 1.5rem;
+      color: var(--color-accent-primary);
+      animation: pulse 3s ease-in-out infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.8; transform: scale(1.1); }
+      50% { opacity: 0.7; transform: scale(1.1); }
     }
 
     .logo-text {
-      background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .logo-main {
+      color: var(--color-text-primary);
+    }
+
+    .logo-accent {
+      background: var(--gradient-accent);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
 
-    .version {
+    .logo-tagline {
+      font-family: var(--font-accent);
       font-size: 0.7rem;
-      vertical-align: super;
-      background: linear-gradient(135deg, #f472b6 0%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--color-text-muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border-left: 1px solid var(--color-border);
+      padding-left: 0.75rem;
     }
 
+    /* Navigation Links */
     .nav-links {
       display: flex;
-      gap: 2rem;
+      align-items: center;
+      gap: 0.5rem;
       list-style: none;
       margin: 0;
       padding: 0;
     }
 
-    .nav-links a {
-      color: rgba(255, 255, 255, 0.7);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      transition: all 0.3s ease;
-      position: relative;
+    .nav-divider {
+      color: var(--color-accent-primary);
+      font-size: 0.5rem;
+      opacity: 0.5;
     }
 
-    .nav-links a::after {
+    .nav-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.25rem;
+      position: relative;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .nav-links a::before {
       content: '';
       position: absolute;
       bottom: 0;
       left: 50%;
       width: 0;
       height: 2px;
-      background: linear-gradient(90deg, #818cf8, #f472b6);
-      transition: all 0.3s ease;
+      background: var(--gradient-accent);
+      transition: all 0.4s var(--ease-out-expo);
       transform: translateX(-50%);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 4px;
+      height: 4px;
+      background: var(--color-accent-primary);
+      transform: translateY(-50%) rotate(45deg) scale(0);
+      transition: transform 0.3s var(--ease-out-expo);
     }
 
     .nav-links a:hover,
     .nav-links a.active {
-      color: #fff;
+      color: var(--color-text-primary);
+    }
+
+    .nav-links a:hover::before,
+    .nav-links a.active::before {
+      width: 100%;
     }
 
     .nav-links a:hover::after,
     .nav-links a.active::after {
-      width: 80%;
+      transform: translateY(-50%) rotate(45deg) scale(1);
     }
 
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      z-index: 1000;
+      width: 56px;
+      height: 56px;
+      border: 2px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      transition: all 0.4s var(--ease-out-expo);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-toggle:hover {
+      background: var(--color-accent-primary);
+      border-color: var(--color-accent-primary);
+      transform: scale(1.1);
+      box-shadow: var(--shadow-md), var(--shadow-glow);
+    }
+
+    /* ===== MAIN CONTENT ===== */
     .main-content {
       flex: 1;
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 2rem;
+      padding: var(--space-xl) var(--space-lg);
     }
 
+    /* ===== FOOTER ===== */
     .footer {
-      background: rgba(15, 15, 20, 0.95);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 2rem;
+      background: var(--color-bg-secondary);
+      border-top: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .footer-deco {
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        var(--burnt-orange) 0%,
+        var(--avocado) 33%,
+        var(--warm-brown) 66%,
+        var(--burnt-orange) 100%
+      );
     }
 
     .footer-content {
       max-width: 1200px;
       margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
+      gap: var(--space-md);
+      position: relative;
+      z-index: 1;
     }
 
-    .footer p {
-      color: rgba(255, 255, 255, 0.6);
-      margin: 0;
+    .footer-brand {
+      text-align: center;
     }
 
-    .heart {
-      animation: heartbeat 1.5s ease-in-out infinite;
-      display: inline-block;
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
 
-    @keyframes heartbeat {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.2); }
+    .footer-tagline {
+      font-family: var(--font-accent);
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      letter-spacing: 0.2em;
+      margin-top: var(--space-xs);
     }
 
     .footer-links {
       display: flex;
-      gap: 1.5rem;
+      align-items: center;
+      gap: var(--space-md);
     }
 
     .footer-links a {
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--color-text-secondary);
       text-decoration: none;
-      transition: color 0.3s ease;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.3s var(--ease-out-expo);
     }
 
     .footer-links a:hover {
-      color: #a78bfa;
+      color: var(--color-accent-primary);
     }
 
+    .footer-dot {
+      color: var(--color-accent-primary);
+      font-size: 0.5rem;
+    }
+
+    .footer-copy {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .heart {
+      color: var(--burnt-orange);
+      display: inline-block;
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.2); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.2); }
+    }
+
+    .footer-pattern {
+      position: absolute;
+      inset: 0;
+      background: 
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 100px,
+          var(--color-border) 100px,
+          var(--color-border) 101px
+        );
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
     @media (max-width: 768px) {
       .nav {
         flex-direction: column;
         gap: 1rem;
+        padding: 1rem;
+      }
+
+      .logo-tagline {
+        display: none;
       }
 
       .nav-links {
-        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav-divider {
+        display: none;
       }
 
       .footer-content {
-        flex-direction: column;
-        gap: 1rem;
-        text-align: center;
+        padding: var(--space-lg);
+      }
+
+      .theme-toggle {
+        bottom: 1rem;
+        left: 1rem;
+        width: 48px;
+        height: 48px;
       }
     }
   `],
 })
-export class AppComponent { }
+export class AppComponent {
+  private platformId = inject(PLATFORM_ID);
+  isDark = signal(true);
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Check for saved theme preference or system preference
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      if (savedTheme) {
+        this.isDark.set(savedTheme === 'dark');
+      } else {
+        this.isDark.set(prefersDark);
+      }
+
+      this.applyTheme();
+    }
+  }
+
+  toggleTheme(): void {
+    this.isDark.update(v => !v);
+    if (isPlatformBrowser(this.platformId)) {
+      this.applyTheme();
+      localStorage.setItem('theme', this.isDark() ? 'dark' : 'light');
+    }
+  }
+
+  private applyTheme(): void {
+    document.documentElement.setAttribute('data-theme', this.isDark() ? 'dark' : 'light');
+  }
+}

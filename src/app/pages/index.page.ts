@@ -1,580 +1,648 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ANALOG_FEATURES } from '../models/feature';
+import { BookService, Genre } from '../services/book.service';
 
 @Component({
-  selector: 'home-page',
-  standalone: true,
-  imports: [RouterLink],
-  template: `
-    <!-- Hero Section -->
+    selector: 'app-home',
+    standalone: true,
+    imports: [CommonModule, RouterLink],
+    template: `
+    <!-- Hero Section - Japanese-inspired asymmetric layout -->
     <section class="hero">
-      <div class="hero-badge animate-fade-in">
-        <span class="badge-icon">🎉</span>
-        <span>Version 2.0 Released!</span>
+      <div class="hero-content">
+        <div class="hero-badge anim-fade-up delay-0">
+          <span class="badge-diamond">◆</span>
+          <span>Discover Your Next Favorite Read</span>
+          <span class="badge-diamond">◆</span>
+        </div>
+        
+        <h1 class="hero-title anim-from-left delay-1">
+          Welcome to<br>
+          <span class="gradient-text">PageTurner</span>
+        </h1>
+        
+        <div class="hero-deco-line anim-fade-up delay-2"></div>
+        
+        <p class="hero-subtitle anim-fade-up delay-3">
+          Explore the top 10 book genres of the year, curated from millions of Goodreads reviews.
+          Find your perfect story today.
+        </p>
+        
+        <div class="hero-stats anim-fade-up delay-4">
+          <div class="stat">
+            <span class="stat-number">50K+</span>
+            <span class="stat-label">Books</span>
+          </div>
+          <div class="stat-divider">◇</div>
+          <div class="stat">
+            <span class="stat-number">10</span>
+            <span class="stat-label">Top Genres</span>
+          </div>
+          <div class="stat-divider">◇</div>
+          <div class="stat">
+            <span class="stat-number">4.5⭐</span>
+            <span class="stat-label">Avg Rating</span>
+          </div>
+        </div>
       </div>
       
-      <h1 class="hero-title animate-fade-in delay-1">
-        The <span class="gradient-text">Meta-Framework</span><br />
-        for Angular
-      </h1>
-      
-      <p class="hero-description animate-fade-in delay-2">
-        Build faster, ship smarter with AnalogJS 2.0.<br />
-        Powered by <strong>Vite</strong> and <strong>Nitro</strong> for the ultimate Angular experience.
-      </p>
-      
-      <div class="hero-actions animate-fade-in delay-3">
-        <a routerLink="/features" class="btn btn-primary">
-          <span>Explore Features</span>
-          <span class="btn-icon">→</span>
-        </a>
-        <a href="https://analogjs.org/docs" target="_blank" class="btn btn-secondary">
-          <span>Documentation</span>
-          <span class="btn-icon">↗</span>
-        </a>
-      </div>
-      
-      <div class="hero-stats animate-fade-in delay-4">
-        <div class="stat">
-          <span class="stat-value">3K+</span>
-          <span class="stat-label">GitHub Stars</span>
+      <div class="hero-visual anim-from-right delay-2">
+        <div class="book-stack">
+          <div class="book book-1">📕</div>
+          <div class="book book-2">📗</div>
+          <div class="book book-3">📘</div>
+          <div class="book book-4">📙</div>
         </div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <span class="stat-value">150+</span>
-          <span class="stat-label">Contributors</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <span class="stat-value">1K+</span>
-          <span class="stat-label">Discord Members</span>
-        </div>
+        <div class="visual-pattern"></div>
       </div>
     </section>
-    
-    <!-- What's New Section -->
-    <section class="whats-new">
-      <h2 class="section-title">
-        <span class="gradient-text">What's New</span> in 2.0
-      </h2>
-      
-      <div class="new-features-grid">
-        @for (feature of newFeatures; track feature.id) {
-          <div class="new-feature-card">
-            <div class="feature-icon-wrapper">
-              <span class="feature-icon">{{ feature.icon }}</span>
+
+    <!-- Genres Section -->
+    <section class="genres-section">
+      <div class="section-header">
+        <div class="header-deco">
+          <span class="deco-line left"></span>
+          <span class="deco-diamond">◆</span>
+          <span class="deco-line right"></span>
+        </div>
+        <h2>Top 10 Genres</h2>
+        <p class="section-subtitle">Based on Goodreads reader engagement and reviews</p>
+      </div>
+
+      <div class="genres-grid">
+        @for (genre of genres; track genre.id; let i = $index) {
+          <a [routerLink]="['/genre', genre.id]" 
+             class="genre-card anim-fade-up"
+             [style.animation-delay]="(i * 80) + 'ms'"
+             [style.--card-gradient]="genre.gradient">
+            <div class="card-rank">#{{ i + 1 }}</div>
+            <div class="card-pattern"></div>
+            <div class="card-content">
+              <div class="genre-icon">{{ genre.icon }}</div>
+              <h3 class="genre-name">{{ genre.name }}</h3>
+              <p class="genre-description">{{ genre.description }}</p>
+              <div class="genre-meta">
+                <span class="book-count">{{ genre.bookCount.toLocaleString() }} books</span>
+                <span class="explore-link">
+                  Explore
+                  <span class="arrow">→</span>
+                </span>
+              </div>
             </div>
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.description }}</p>
-            @if (feature.docsUrl) {
-              <a [href]="feature.docsUrl" target="_blank" class="feature-link">
-                Learn more →
-              </a>
-            }
-          </div>
+            <div class="card-corner tl"></div>
+            <div class="card-corner tr"></div>
+            <div class="card-corner bl"></div>
+            <div class="card-corner br"></div>
+          </a>
         }
       </div>
     </section>
-    
-    <!-- Code Demo Section -->
-    <section class="code-demo">
-      <h2 class="section-title">
-        <span class="gradient-text">Content Resources</span> in Action
-      </h2>
-      <p class="section-subtitle">
-        The new signal-based API for loading and displaying content
-      </p>
-      
-      <div class="code-tabs">
-        <button 
-          class="code-tab" 
-          [class.active]="activeTab() === 'list'"
-          (click)="activeTab.set('list')"
-        >
-          contentFilesResource
-        </button>
-        <button 
-          class="code-tab" 
-          [class.active]="activeTab() === 'single'"
-          (click)="activeTab.set('single')"
-        >
-          contentFileResource
-        </button>
-      </div>
-      
-      <div class="code-container">
-        @if (activeTab() === 'list') {
-          <pre><code>{{ contentFilesExample }}</code></pre>
-        } @else {
-          <pre><code>{{ contentFileExample }}</code></pre>
-        }
-      </div>
-    </section>
-    
-    <!-- Features Grid Preview -->
-    <section class="features-preview">
-      <h2 class="section-title">
-        Built for <span class="gradient-text">Modern Angular</span>
-      </h2>
-      
+
+    <!-- Features Section -->
+    <section class="features-section">
+      <div class="features-deco"></div>
       <div class="features-grid">
-        @for (feature of allFeatures.slice(0, 4); track feature.id) {
-          <div class="feature-preview-card">
-            <span class="preview-icon">{{ feature.icon }}</span>
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.description }}</p>
-          </div>
-        }
-      </div>
-      
-      <a routerLink="/features" class="btn btn-secondary see-all-btn">
-        See All Features →
-      </a>
-    </section>
-    
-    <!-- CTA Section -->
-    <section class="cta">
-      <div class="cta-content">
-        <h2>Ready to build with Analog?</h2>
-        <p>Get started in seconds with our CLI tool</p>
-        <div class="cta-code">
-          <code>npx create-analog&#64;latest</code>
-          <button class="copy-btn" (click)="copyCommand()">
-            {{ copied() ? '✓' : '📋' }}
-          </button>
+        <div class="feature anim-fade-up delay-0">
+          <div class="feature-icon">🚚</div>
+          <h3>Free Shipping</h3>
+          <p>On all orders over $25</p>
+        </div>
+        <div class="feature anim-fade-up delay-1">
+          <div class="feature-icon">⚡</div>
+          <h3>Fast Delivery</h3>
+          <p>2-3 business days</p>
+        </div>
+        <div class="feature anim-fade-up delay-2">
+          <div class="feature-icon">🔒</div>
+          <h3>Secure Payment</h3>
+          <p>100% secure checkout</p>
+        </div>
+        <div class="feature anim-fade-up delay-3">
+          <div class="feature-icon">💯</div>
+          <h3>Best Prices</h3>
+          <p>Guaranteed lowest prices</p>
         </div>
       </div>
     </section>
   `,
-  styles: [`
-    /* Hero Section */
-    .hero {
-      text-align: center;
-      padding: 4rem 0 6rem;
+    styles: [`
+    :host {
+      display: block;
     }
-    
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr;
+      gap: var(--space-3xl);
+      padding: var(--space-2xl) 0;
+      align-items: center;
+      min-height: 70vh;
+    }
+
     .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
-      background: linear-gradient(135deg, rgba(129, 140, 248, 0.15), rgba(244, 114, 182, 0.15));
-      border: 1px solid rgba(129, 140, 248, 0.3);
-      border-radius: 50px;
-      font-size: 0.9rem;
-      font-weight: 500;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-accent);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
       color: var(--color-accent-primary);
-      margin-bottom: 2rem;
+      margin-bottom: var(--space-lg);
     }
-    
-    .badge-icon {
-      animation: bounce 1s infinite;
+
+    .badge-diamond {
+      font-size: 0.5rem;
+      opacity: 0.7;
     }
-    
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    
+
     .hero-title {
+      font-family: var(--font-display);
       font-size: clamp(3rem, 8vw, 5rem);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 1.5rem;
-      letter-spacing: -0.03em;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-md);
     }
-    
-    .hero-description {
-      font-size: 1.25rem;
+
+    .hero-deco-line {
+      width: 120px;
+      height: 4px;
+      background: var(--gradient-accent);
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      font-weight: 300;
       color: var(--color-text-secondary);
-      max-width: 600px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.7;
+      line-height: 1.8;
+      max-width: 480px;
+      margin-bottom: var(--space-xl);
     }
-    
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 3rem;
-    }
-    
-    .btn-icon {
-      transition: transform 0.3s ease;
-    }
-    
-    .btn:hover .btn-icon {
-      transform: translateX(4px);
-    }
-    
+
     .hero-stats {
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 2rem;
-      flex-wrap: wrap;
+      gap: var(--space-lg);
     }
-    
+
     .stat {
-      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
     }
-    
-    .stat-value {
-      display: block;
+
+    .stat-number {
+      font-family: var(--font-display);
       font-size: 2rem;
       font-weight: 700;
-      background: var(--color-accent-gradient);
+      background: var(--gradient-accent);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-    
+
     .stat-label {
-      font-size: 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
     }
-    
+
     .stat-divider {
-      width: 1px;
-      height: 40px;
-      background: rgba(255, 255, 255, 0.1);
+      color: var(--color-accent-primary);
+      font-size: 0.75rem;
+      opacity: 0.5;
     }
-    
-    /* What's New Section */
-    .whats-new {
-      padding: 4rem 0;
-    }
-    
-    .section-title {
-      font-size: 2.5rem;
-      text-align: center;
-      margin-bottom: 1rem;
-    }
-    
-    .section-subtitle {
-      text-align: center;
-      color: var(--color-text-muted);
-      margin-bottom: 3rem;
-    }
-    
-    .new-features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      margin-top: 3rem;
-    }
-    
-    .new-feature-card {
-      background: var(--color-bg-card);
-      border: var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      transition: all 0.3s ease;
+
+    /* Hero Visual */
+    .hero-visual {
       position: relative;
-      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: var(--space-xl);
     }
-    
-    .new-feature-card::before {
+
+    .book-stack {
+      position: relative;
+      width: 280px;
+      height: 280px;
+    }
+
+    .book {
+      position: absolute;
+      font-size: 4.5rem;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+      transition: all 0.6s var(--ease-out-expo);
+    }
+
+    .book-1 {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) rotate(-8deg);
+    }
+
+    .book-2 {
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%) rotate(5deg);
+    }
+
+    .book-3 {
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) rotate(3deg);
+    }
+
+    .book-4 {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%) rotate(-5deg);
+    }
+
+    .hero-visual:hover .book-1 {
+      transform: translateX(-50%) rotate(-12deg) translateY(-15px);
+    }
+
+    .hero-visual:hover .book-2 {
+      transform: translateY(-50%) rotate(10deg) translateX(15px);
+    }
+
+    .hero-visual:hover .book-3 {
+      transform: translateX(-50%) rotate(8deg) translateY(15px);
+    }
+
+    .hero-visual:hover .book-4 {
+      transform: translateY(-50%) rotate(-10deg) translateX(-15px);
+    }
+
+    .visual-pattern {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 30% 30%, rgba(211, 84, 0, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(107, 142, 35, 0.1) 0%, transparent 50%);
+      border: 2px solid var(--color-border);
+      clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+      z-index: -1;
+    }
+
+    /* ===== GENRES SECTION ===== */
+    .genres-section {
+      padding: var(--space-2xl) 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .header-deco {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .deco-line {
+      width: 60px;
+      height: 2px;
+      background: var(--gradient-accent);
+    }
+
+    .deco-diamond {
+      color: var(--color-accent-primary);
+      font-size: 0.75rem;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-subtitle {
+      font-size: 1rem;
+      color: var(--color-text-muted);
+      font-weight: 300;
+    }
+
+    /* Genres Grid */
+    .genres-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .genre-card {
+      position: relative;
+      display: block;
+      padding: var(--space-xl);
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: all 0.5s var(--ease-out-expo);
+      
+      /* Art Deco corner cuts */
+      clip-path: polygon(
+        0 16px,
+        16px 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        16px 100%,
+        0 calc(100% - 16px)
+      );
+    }
+
+    .genre-card::before {
       content: '';
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
-      background: var(--color-accent-gradient);
+      height: 4px;
+      background: var(--card-gradient);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.4s var(--ease-out-expo);
     }
-    
-    .new-feature-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(129, 140, 248, 0.3);
-      box-shadow: 0 10px 40px rgba(129, 140, 248, 0.1);
+
+    .genre-card:hover {
+      background: var(--color-bg-card-hover);
+      transform: translateY(-12px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
     }
-    
-    .new-feature-card:hover::before {
+
+    .genre-card:hover::before {
       opacity: 1;
     }
-    
-    .feature-icon-wrapper {
-      width: 50px;
-      height: 50px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, rgba(129, 140, 248, 0.2), rgba(244, 114, 182, 0.2));
-      border-radius: 12px;
-      margin-bottom: 1rem;
+
+    .card-rank {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--gradient-accent);
+      color: var(--cream);
+      letter-spacing: 0.1em;
     }
-    
-    .feature-icon {
+
+    .card-pattern {
+      position: absolute;
+      inset: 0;
+      background: var(--card-gradient);
+      opacity: 0;
+      transition: opacity 0.4s var(--ease-out-expo);
+    }
+
+    .genre-card:hover .card-pattern {
+      opacity: 0.05;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .genre-icon {
+      font-size: 3.5rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .genre-name {
+      font-family: var(--font-display);
       font-size: 1.5rem;
-    }
-    
-    .new-feature-card h3 {
-      font-size: 1.25rem;
-      margin-bottom: 0.75rem;
-    }
-    
-    .new-feature-card p {
-      font-size: 0.95rem;
-      color: var(--color-text-secondary);
-      line-height: 1.6;
-      margin-bottom: 1rem;
-    }
-    
-    .feature-link {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--color-accent-primary);
-      transition: color 0.3s ease;
-    }
-    
-    .feature-link:hover {
-      color: var(--color-accent-secondary);
-    }
-    
-    /* Code Demo Section */
-    .code-demo {
-      padding: 4rem 0;
-    }
-    
-    .code-tabs {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-      margin-bottom: 1.5rem;
-    }
-    
-    .code-tab {
-      padding: 0.75rem 1.5rem;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      color: var(--color-text-secondary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    
-    .code-tab:hover {
-      border-color: rgba(129, 140, 248, 0.3);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       color: var(--color-text-primary);
+      margin-bottom: var(--space-sm);
     }
-    
-    .code-tab.active {
-      background: rgba(129, 140, 248, 0.15);
-      border-color: var(--color-accent-primary);
-      color: var(--color-accent-primary);
-    }
-    
-    .code-container {
-      background: rgba(0, 0, 0, 0.4);
-      border: var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      overflow-x: auto;
-    }
-    
-    .code-container pre {
-      margin: 0;
-      background: none;
-      border: none;
-      padding: 0;
-    }
-    
-    .code-container code {
-      font-size: 0.9rem;
-      line-height: 1.6;
-      color: var(--color-text-secondary);
-    }
-    
-    /* Features Preview */
-    .features-preview {
-      padding: 4rem 0;
-    }
-    
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin: 3rem 0;
-    }
-    
-    .feature-preview-card {
-      background: var(--color-bg-card);
-      border: var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      transition: all 0.3s ease;
-    }
-    
-    .feature-preview-card:hover {
-      background: var(--color-bg-card-hover);
-      transform: translateY(-2px);
-    }
-    
-    .preview-icon {
-      font-size: 2rem;
-      display: block;
-      margin-bottom: 1rem;
-    }
-    
-    .feature-preview-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .feature-preview-card p {
+
+    .genre-description {
       font-size: 0.9rem;
       color: var(--color-text-muted);
-      line-height: 1.5;
+      margin-bottom: var(--space-lg);
+      line-height: 1.6;
+      font-weight: 300;
     }
-    
-    .see-all-btn {
-      display: block;
-      width: fit-content;
-      margin: 0 auto;
-    }
-    
-    /* CTA Section */
-    .cta {
-      padding: 4rem 0;
-    }
-    
-    .cta-content {
-      text-align: center;
-      background: linear-gradient(135deg, rgba(129, 140, 248, 0.1), rgba(244, 114, 182, 0.1));
-      border: 1px solid rgba(129, 140, 248, 0.2);
-      border-radius: var(--radius-xl);
-      padding: 3rem;
-    }
-    
-    .cta h2 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .cta p {
-      color: var(--color-text-secondary);
-      margin-bottom: 1.5rem;
-    }
-    
-    .cta-code {
-      display: inline-flex;
+
+    .genre-meta {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      background: rgba(0, 0, 0, 0.4);
-      border: var(--border-subtle);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-border);
     }
-    
-    .cta-code code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1rem;
+
+    .book-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .explore-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--color-accent-primary);
-      background: none;
-      padding: 0;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: gap 0.3s var(--ease-out-expo);
     }
-    
-    .copy-btn {
-      background: none;
-      border: none;
+
+    .genre-card:hover .explore-link {
+      gap: var(--space-md);
+    }
+
+    .arrow {
+      transition: transform 0.3s var(--ease-out-expo);
+    }
+
+    .genre-card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* Art Deco corner accents */
+    .card-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-style: solid;
+      border-color: var(--color-accent-primary);
+      opacity: 0;
+      transition: opacity 0.4s var(--ease-out-expo);
+    }
+
+    .card-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+    .card-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+    .card-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+    .card-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    .genre-card:hover .card-corner {
+      opacity: 0.5;
+    }
+
+    /* ===== FEATURES SECTION ===== */
+    .features-section {
+      padding: var(--space-2xl) 0;
+      margin-top: var(--space-xl);
+      position: relative;
+    }
+
+    .features-deco {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--color-border) 20%,
+        var(--color-accent-primary) 50%,
+        var(--color-border) 80%,
+        transparent 100%
+      );
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .feature {
+      text-align: center;
+      padding: var(--space-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .feature:hover {
+      background: var(--color-surface-hover);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .feature h3 {
+      font-family: var(--font-display);
       font-size: 1rem;
-      cursor: pointer;
-      padding: 0.25rem;
-      transition: transform 0.2s ease;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-primary);
+      margin-bottom: var(--space-sm);
     }
-    
-    .copy-btn:hover {
-      transform: scale(1.1);
+
+    .feature p {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      font-weight: 300;
     }
-    
-    @media (max-width: 768px) {
+
+    /* Gradient text utility */
+    .gradient-text {
+      background: var(--gradient-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
       .hero {
-        padding: 2rem 0 4rem;
+        grid-template-columns: 1fr;
+        gap: var(--space-xl);
+        text-align: center;
+        min-height: auto;
+        padding: var(--space-xl) 0;
       }
-      
-      .hero-title {
-        font-size: 2.5rem;
+
+      .hero-content {
+        order: 1;
       }
-      
-      .hero-description {
-        font-size: 1.1rem;
+
+      .hero-visual {
+        order: 0;
       }
-      
+
+      .hero-subtitle {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
       .hero-stats {
-        gap: 1rem;
+        justify-content: center;
       }
-      
+
+      .book-stack {
+        width: 200px;
+        height: 200px;
+      }
+
+      .book {
+        font-size: 3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .genres-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stats {
+        flex-direction: column;
+        gap: var(--space-md);
+      }
+
       .stat-divider {
         display: none;
       }
-      
-      .code-tabs {
-        flex-direction: column;
-        align-items: center;
-      }
-      
-      .code-tab {
-        width: 100%;
-        max-width: 280px;
-      }
     }
-  `],
+  `]
 })
 export default class HomePageComponent {
-  readonly allFeatures = ANALOG_FEATURES;
-  readonly newFeatures = ANALOG_FEATURES.filter(f => f.isNew);
-  readonly activeTab = signal<'list' | 'single'>('list');
-  readonly copied = signal(false);
-
-  readonly contentFilesExample = `import { Component } from '@angular/core';
-import { contentFilesResource } from '@analogjs/content/resources';
-import { PostsComponent } from '../../components/posts';
-import { Post } from '../../models/post';
-
-@Component({
-  selector: 'blog-posts',
-  imports: [PostsComponent],
-  template: \`
-    @defer(hydrate on hover) {
-      <posts [posts]="postsResource.value()"></posts>
-    }
-  \`
-})
-export default class Blog {
-  readonly postsResource = contentFilesResource<Post>();
-}`;
-
-  readonly contentFileExample = `import { Component } from '@angular/core';
-import { MarkdownComponent } from '@analogjs/content';
-import { contentFileResource } from '@analogjs/content/resources';
-import { Post } from '../../models/post';
-
-@Component({
-  selector: 'post',
-  imports: [MarkdownComponent],
-  template: \`
-    @let post = postResource.value();
-    @if (post) {
-      <h2>{{ post.attributes.title }}</h2>
-      <analog-markdown [content]="post.content">
-      </analog-markdown>
-    }
-  \`
-})
-export default class BlogPost {
-  readonly postResource = contentFileResource<Post>();
-}`;
-
-  copyCommand() {
-    navigator.clipboard.writeText('npx create-analog@latest');
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
-  }
+    private bookService = inject(BookService);
+    genres: Genre[] = this.bookService.getGenres();
 }

@@ -908,7 +908,64 @@ const plugins = [
   
 ];
 
-const assets = {};
+const assets = {
+  "/assets/_id_.page-C97KRrpZ.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"5529-x+esla4C7h149Ad4lTEadYqiG4U\"",
+    "mtime": "2026-02-06T18:23:52.096Z",
+    "size": 21801,
+    "path": "../../analog/public/assets/_id_.page-C97KRrpZ.js"
+  },
+  "/assets/checkout.page-BwvlUs8C.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"15d8b-Z7rvex2f4Bxi/nYh5YgdwY2qV+c\"",
+    "mtime": "2026-02-06T18:23:52.096Z",
+    "size": 89483,
+    "path": "../../analog/public/assets/checkout.page-BwvlUs8C.js"
+  },
+  "/analog.svg": {
+    "type": "image/svg+xml",
+    "etag": "\"227-6CaQr04NCiG6ezyqxNA/c6tfq4s\"",
+    "mtime": "2026-02-06T18:23:52.097Z",
+    "size": 551,
+    "path": "../../analog/public/analog.svg"
+  },
+  "/index.html": {
+    "type": "text/html; charset=utf-8",
+    "etag": "\"3ce-N6ckNSvZVhgu3s+E5w1waugFXl8\"",
+    "mtime": "2026-02-06T18:23:53.189Z",
+    "size": 974,
+    "path": "../../analog/public/index.html"
+  },
+  "/assets/index-BhCLTmrg.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"7deb5-p7sqytt2ZDL+jLryhjBksiaIPEk\"",
+    "mtime": "2026-02-06T18:23:52.097Z",
+    "size": 515765,
+    "path": "../../analog/public/assets/index-BhCLTmrg.js"
+  },
+  "/assets/book.service-Cw0SkXxF.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"3592-HtD1Gd41rBnXICKR4a5KqGv5WNs\"",
+    "mtime": "2026-02-06T18:23:52.096Z",
+    "size": 13714,
+    "path": "../../analog/public/assets/book.service-Cw0SkXxF.js"
+  },
+  "/assets/index.page-BWn2UGeI.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"435e-gSUL9pOazqDFmJmJMgJ17JokmiU\"",
+    "mtime": "2026-02-06T18:23:52.096Z",
+    "size": 17246,
+    "path": "../../analog/public/assets/index.page-BWn2UGeI.js"
+  },
+  "/assets/index-nMc-mrcQ.css": {
+    "type": "text/css; charset=utf-8",
+    "etag": "\"2f40-vdq+5Ak6sL3uzVMyAHgnvcJm320\"",
+    "mtime": "2026-02-06T18:23:52.096Z",
+    "size": 12096,
+    "path": "../../analog/public/assets/index-nMc-mrcQ.css"
+  }
+};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
