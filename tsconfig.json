@@ -20,9 +20,6 @@
             "ES2022",
             "dom"
         ],
-        "types": [
-            "vite/client"
-        ],
         "baseUrl": ".",
         "paths": {
             "@/*": [
@@ -36,7 +33,6 @@
         "strictTemplates": true
     },
     "include": [
-        "src/**/*.ts",
-        "src/**/*.analog"
+        "src/**/*.ts"
     ]
 }

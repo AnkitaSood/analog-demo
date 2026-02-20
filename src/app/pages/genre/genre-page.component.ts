@@ -673,7 +673,7 @@ import { CartService, Book } from '../../services/cart.service';
         }
     `]
 })
-export default class GenrePageComponent implements OnChanges {
+export class GenrePageComponent implements OnChanges {
     private bookService = inject(BookService);
     private cartService = inject(CartService);
 

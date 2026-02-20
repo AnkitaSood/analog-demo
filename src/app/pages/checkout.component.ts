@@ -1410,7 +1410,7 @@ interface VenmoPaymentData {
         }
     `]
 })
-export default class CheckoutPageComponent {
+export class CheckoutComponent {
     cartService = inject(CartService);
     private router = inject(Router);
 

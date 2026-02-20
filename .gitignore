@@ -36,3 +36,5 @@ coverage/
 
 # Local Netlify folder
 .netlify
+.angular/
+dist/

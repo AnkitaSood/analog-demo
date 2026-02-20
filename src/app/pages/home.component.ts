@@ -4,10 +4,10 @@ import { RouterLink } from '@angular/router';
 import { BookService, Genre } from '../services/book.service';
 
 @Component({
-    selector: 'app-home',
-    standalone: true,
-    imports: [CommonModule, RouterLink],
-    template: `
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  template: `
     <!-- Hero Section - Japanese-inspired asymmetric layout -->
     <section class="hero">
       <div class="hero-content">
@@ -126,7 +126,7 @@ import { BookService, Genre } from '../services/book.service';
       </div>
     </section>
   `,
-    styles: [`
+  styles: [`
     :host {
       display: block;
     }
@@ -642,7 +642,7 @@ import { BookService, Genre } from '../services/book.service';
     }
   `]
 })
-export default class HomePageComponent {
-    private bookService = inject(BookService);
-    genres: Genre[] = this.bookService.getGenres();
+export class HomeComponent {
+  private bookService = inject(BookService);
+  genres: Genre[] = this.bookService.getGenres();
 }
